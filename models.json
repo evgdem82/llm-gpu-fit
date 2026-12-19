@@ -1,0 +1,3197 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-19",
+  "model_count": 58,
+  "metadata": {
+    "title_ru": "Каталог открытых LLM для подбора под видеокарту",
+    "verification": "Официальные репозитории Hugging Face: Hub API и config.json",
+    "parameter_units": "1B = 1 000 000 000 параметров; память рассчитывается в десятичных GB",
+    "estimate_disclaimer_ru": "Расчёт памяти приблизительный. На фактический расход влияют формат весов, runtime, версия драйвера, batch size, модальность, KV-кэш и реализация архитектуры. Оставляйте запас VRAM и проверяйте выбранную модель на своём оборудовании.",
+    "moe_note_ru": "Для MoE память под веса оценивается по общему числу параметров. Активные параметры помогают оценить вычисления на токен, но не уменьшают размер полного набора весов."
+  },
+  "quantization_presets": [
+    {
+      "id": "nvfp4",
+      "label": "NVFP4 / 4-bit для RTX 50",
+      "bits_per_weight": 4.5,
+      "requires_gpu_series": "rtx-50",
+      "description_ru": "Для NVIDIA RTX 50 (Blackwell): 4,5 бита на вес с учётом FP8-масштабов. Нужны веса NVFP4 и совместимый runtime."
+    },
+    {
+      "id": "q4",
+      "label": "Q4_K_M / примерно 4-bit",
+      "bits_per_weight": 4.8,
+      "description_ru": "Основной вариант для экономии VRAM и хорошего баланса качества."
+    },
+    {
+      "id": "q5",
+      "label": "Q5_K_M / примерно 5-bit",
+      "bits_per_weight": 5.7,
+      "description_ru": "Немного больше памяти и обычно меньше потерь от квантования."
+    },
+    {
+      "id": "q8",
+      "label": "Q8_0 / примерно 8-bit",
+      "bits_per_weight": 8.5,
+      "description_ru": "Почти полная точность весов при заметно большем расходе памяти."
+    },
+    {
+      "id": "fp16",
+      "label": "FP16 / BF16",
+      "bits_per_weight": 16,
+      "description_ru": "Неквантованные 16-битные веса; требуется много VRAM."
+    }
+  ],
+  "calculator_defaults": {
+    "context_tokens": 8192,
+    "kv_cache_bits": 16,
+    "weight_overhead_factor": 1.03,
+    "comfortable_max_utilization": 0.75,
+    "tight_max_utilization": 0.95,
+    "batch_size": 1,
+    "formula_ru": "Веса = total_b × bits_per_weight ÷ 8 × weight_overhead_factor. KV = full_per_token × context + sliding_per_token × min(context, sliding_window). Итого = веса + KV × kv_cache_bits ÷ 16 + runtime_overhead."
+  },
+  "models": [
+    {
+      "id": "qwen3-8-27b",
+      "name": "Qwen3.8 27B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3.8",
+      "architecture": "hybrid_dense",
+      "model_type": "qwen3_5",
+      "parameters": {
+        "total_exact": 27781427952,
+        "total_b": 27.781,
+        "active_b": 27.781,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Актуальная универсальная мультимодальная модель для производительной локальной рабочей станции.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3.8-27B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3.8-27B",
+        "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+        "repository_created_at": "2026-08-05T08:22:59.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 65536,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 48,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-coder-next",
+      "name": "Qwen3-Coder-Next 80B-A3B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-Coder",
+      "architecture": "hybrid_moe",
+      "model_type": "qwen3_next",
+      "parameters": {
+        "total_exact": 79674391296,
+        "total_b": 79.674,
+        "active_b": 3.0,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "MoE-модель для программирования и агентных сценариев; для размещения весов учитываются все 80B параметров.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-Coder-Next",
+        "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next",
+        "repository_created_at": "2026-01-30T15:08:18.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 98304,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-0-6b",
+      "name": "Qwen3 0.6B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 751632384,
+        "total_b": 0.752,
+        "active_b": 0.752,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 40960,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Очень компактная модель для демонстраций, слабых GPU и экспериментов с переключаемым reasoning-режимом.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-0.6B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-0.6B",
+        "url": "https://huggingface.co/Qwen/Qwen3-0.6B",
+        "repository_created_at": "2025-04-27T03:40:08.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 114688,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-1-7b",
+      "name": "Qwen3 1.7B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 2031739904,
+        "total_b": 2.032,
+        "active_b": 2.032,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 40960,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Небольшая многоязычная модель для локального чата и базовых reasoning-задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-1.7B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-1.7B",
+        "url": "https://huggingface.co/Qwen/Qwen3-1.7B",
+        "repository_created_at": "2025-04-27T03:41:05.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 114688,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-4b-instruct-2507",
+      "name": "Qwen3 4B Instruct 2507",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-2507",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 4022468096,
+        "total_b": 4.022,
+        "active_b": 4.022,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Обновлённая instruct-версия без обязательного длинного reasoning для быстрых ответов.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-4B-Instruct-2507",
+        "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+        "repository_created_at": "2025-08-05T10:58:03.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-4b-thinking-2507",
+      "name": "Qwen3 4B Thinking 2507",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-2507",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 4022468096,
+        "total_b": 4.022,
+        "active_b": 4.022,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "multilingual"
+      ],
+      "description_ru": "Компактная reasoning-версия для математики, логики и пошагового решения задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-4B-Thinking-2507",
+        "url": "https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507",
+        "repository_created_at": "2025-08-05T11:02:27.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-8b",
+      "name": "Qwen3 8B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 8190735360,
+        "total_b": 8.191,
+        "active_b": 8.191,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 40960,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Сбалансированная модель среднего размера с поддержкой thinking- и non-thinking-режимов.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-8B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-8B",
+        "url": "https://huggingface.co/Qwen/Qwen3-8B",
+        "repository_created_at": "2025-04-27T03:42:21.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-14b",
+      "name": "Qwen3 14B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 14768307200,
+        "total_b": 14.768,
+        "active_b": 14.768,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 40960,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Универсальная модель для GPU среднего класса с более сильными reasoning-возможностями.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-14B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-14B",
+        "url": "https://huggingface.co/Qwen/Qwen3-14B",
+        "repository_created_at": "2025-04-27T03:42:45.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-32b",
+      "name": "Qwen3 32B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 32762123264,
+        "total_b": 32.762,
+        "active_b": 32.762,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 40960,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Крупная dense-модель для сложного reasoning и качественных ответов на производительном GPU.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-32B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-32B",
+        "url": "https://huggingface.co/Qwen/Qwen3-32B",
+        "repository_created_at": "2025-04-27T03:52:59.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 262144,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-30b-a3b-instruct-2507",
+      "name": "Qwen3 30B-A3B Instruct 2507",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-2507",
+      "architecture": "moe",
+      "model_type": "qwen3_moe",
+      "parameters": {
+        "total_exact": 30532122624,
+        "total_b": 30.532,
+        "active_b": 3.0,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Быстрая MoE-модель: активируются около 3B параметров, но память нужна под все веса.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+        "url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507",
+        "repository_created_at": "2025-07-28T07:31:27.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 98304,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-coder-30b-a3b-instruct",
+      "name": "Qwen3-Coder 30B-A3B",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-Coder",
+      "architecture": "moe",
+      "model_type": "qwen3_moe",
+      "parameters": {
+        "total_exact": 30532122624,
+        "total_b": 30.532,
+        "active_b": 3.0,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Специализированная MoE-модель для программирования, редактирования кода и agentic-инструментов.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "repository_created_at": "2025-07-31T07:04:55.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 98304,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "qwen3-vl-4b-instruct",
+      "name": "Qwen3-VL 4B Instruct",
+      "developer": "Alibaba Qwen",
+      "family": "Qwen3-VL",
+      "architecture": "dense",
+      "model_type": "qwen3_vl",
+      "parameters": {
+        "total_exact": 4437815808,
+        "total_b": 4.438,
+        "active_b": 4.438,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "vision",
+        "multilingual",
+        "ocr"
+      ],
+      "description_ru": "Компактная vision-language-модель для изображений, документов и видео.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "Qwen/Qwen3-VL-4B-Instruct",
+        "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct",
+        "repository_created_at": "2025-10-11T07:23:22.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "gemma-4-e2b-it",
+      "name": "Gemma 4 E2B IT",
+      "developer": "Google DeepMind",
+      "family": "Gemma 4",
+      "architecture": "hybrid_dense",
+      "model_type": "gemma4",
+      "parameters": {
+        "total_exact": 5123178051,
+        "total_b": 5.123,
+        "active_b": 2.3,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "vision",
+        "audio",
+        "multilingual",
+        "edge",
+        "tools"
+      ],
+      "description_ru": "Энергоэффективная мультимодальная модель для edge- и on-device-сценариев.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/google/gemma-4-E2B-it"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "google/gemma-4-E2B-it",
+        "url": "https://huggingface.co/google/gemma-4-E2B-it",
+        "repository_created_at": "2026-03-02T19:58:09.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 14336,
+          "sliding_attention_bytes_per_token_fp16": 28672,
+          "sliding_window_tokens": 512,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      },
+      "notes_ru": "Около 2.3B effective parameters; полный объём весов — около 5.1B с учётом embeddings и Per-Layer Embeddings (PLE)."
+    },
+    {
+      "id": "gemma-4-e4b-it",
+      "name": "Gemma 4 E4B IT",
+      "developer": "Google DeepMind",
+      "family": "Gemma 4",
+      "architecture": "hybrid_dense",
+      "model_type": "gemma4",
+      "parameters": {
+        "total_exact": 7996156490,
+        "total_b": 7.996,
+        "active_b": 4.5,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "vision",
+        "audio",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Компактная мультимодальная модель с поддержкой текста, изображений, видео и аудио.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/google/gemma-4-E4B-it"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "google/gemma-4-E4B-it",
+        "url": "https://huggingface.co/google/gemma-4-E4B-it",
+        "repository_created_at": "2026-03-02T19:57:40.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 28672,
+          "sliding_attention_bytes_per_token_fp16": 71680,
+          "sliding_window_tokens": 512,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      },
+      "notes_ru": "Около 4.5B effective parameters; полный объём весов — около 8B с учётом embeddings и Per-Layer Embeddings (PLE)."
+    },
+    {
+      "id": "gemma-4-12b-it",
+      "name": "Gemma 4 12B IT",
+      "developer": "Google DeepMind",
+      "family": "Gemma 4",
+      "architecture": "hybrid_dense",
+      "model_type": "gemma4_unified",
+      "parameters": {
+        "total_exact": 11959730224,
+        "total_b": 11.96,
+        "active_b": 11.96,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "audio",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Средний вариант Gemma 4 для универсального мультимодального ассистента.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/google/gemma-4-12B-it"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "google/gemma-4-12B-it",
+        "url": "https://huggingface.co/google/gemma-4-12B-it",
+        "repository_created_at": "2026-05-23T01:17:15.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 16384,
+          "sliding_attention_bytes_per_token_fp16": 327680,
+          "sliding_window_tokens": 1024,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "gemma-4-26b-a4b-it",
+      "name": "Gemma 4 26B-A4B IT",
+      "developer": "Google DeepMind",
+      "family": "Gemma 4",
+      "architecture": "hybrid_moe",
+      "model_type": "gemma4",
+      "parameters": {
+        "total_exact": 25805936206,
+        "total_b": 25.806,
+        "active_b": 3.8,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "MoE-вариант с примерно 3.8B активных параметров и полным набором весов размером 26B.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "google/gemma-4-26B-A4B-it",
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+        "repository_created_at": "2026-03-11T21:25:57.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 20480,
+          "sliding_attention_bytes_per_token_fp16": 204800,
+          "sliding_window_tokens": 1024,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "gemma-4-31b-it",
+      "name": "Gemma 4 31B IT",
+      "developer": "Google DeepMind",
+      "family": "Gemma 4",
+      "architecture": "hybrid_dense",
+      "model_type": "gemma4",
+      "parameters": {
+        "total_exact": 31273088876,
+        "total_b": 31.273,
+        "active_b": 31.273,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Флагманская dense-модель семейства Gemma 4 для сложных мультимодальных задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/google/gemma-4-31B-it"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "google/gemma-4-31B-it",
+        "url": "https://huggingface.co/google/gemma-4-31B-it",
+        "repository_created_at": "2026-03-11T18:22:36.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 81920,
+          "sliding_attention_bytes_per_token_fp16": 819200,
+          "sliding_window_tokens": 1024,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-3b-instruct-2512",
+      "name": "Ministral 3 3B Instruct",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 3849090048,
+        "total_b": 3.849,
+        "active_b": 3.849,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Компактный мультимодальный instruct-вариант для локальных ассистентов.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-3B-Instruct-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512",
+        "repository_created_at": "2025-10-31T08:43:46.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 106496,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-3b-reasoning-2512",
+      "name": "Ministral 3 3B Reasoning",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 3849090048,
+        "total_b": 3.849,
+        "active_b": 3.849,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "vision",
+        "multilingual"
+      ],
+      "description_ru": "Reasoning-вариант размером 3B для логики и мультимодальных задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-3B-Reasoning-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512",
+        "repository_created_at": "2025-10-31T08:39:58.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 106496,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-8b-instruct-2512",
+      "name": "Ministral 3 8B Instruct",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 8918026240,
+        "total_b": 8.918,
+        "active_b": 8.918,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Универсальная мультимодальная модель среднего размера.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-8B-Instruct-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
+        "repository_created_at": "2025-10-31T08:43:35.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 139264,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-8b-reasoning-2512",
+      "name": "Ministral 3 8B Reasoning",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 8918026240,
+        "total_b": 8.918,
+        "active_b": 8.918,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "vision"
+      ],
+      "description_ru": "Reasoning-версия 8B для более сложных текстовых и визуальных задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-8B-Reasoning-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-8B-Reasoning-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-8B-Reasoning-2512",
+        "repository_created_at": "2025-10-31T08:41:36.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 139264,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-14b-instruct-2512",
+      "name": "Ministral 3 14B Instruct",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 13945031680,
+        "total_b": 13.945,
+        "active_b": 13.945,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Наиболее крупный instruct-вариант Ministral 3 для качественного локального ассистента.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-14B-Instruct-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512",
+        "repository_created_at": "2025-10-31T08:43:24.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "ministral-3-14b-reasoning-2512",
+      "name": "Ministral 3 14B Reasoning",
+      "developer": "Mistral AI",
+      "family": "Ministral 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 13945031680,
+        "total_b": 13.945,
+        "active_b": 13.945,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "vision"
+      ],
+      "description_ru": "Reasoning-версия 14B с поддержкой изображений и длинного контекста.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Ministral-3-14B-Reasoning-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Ministral-3-14B-Reasoning-2512",
+        "url": "https://huggingface.co/mistralai/Ministral-3-14B-Reasoning-2512",
+        "repository_created_at": "2025-10-31T08:42:28.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "mistral-small-3-2-24b-instruct-2506",
+      "name": "Mistral Small 3.2 24B",
+      "developer": "Mistral AI",
+      "family": "Mistral Small 3",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 24011361280,
+        "total_b": 24.011,
+        "active_b": 24.011,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "multilingual",
+        "tools"
+      ],
+      "description_ru": "Универсальная мультимодальная модель 24B для текста, кода и работы с документами.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+        "url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+        "repository_created_at": "2025-06-19T17:41:13.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "devstral-small-2-24b-instruct-2512",
+      "name": "Devstral Small 2 24B",
+      "developer": "Mistral AI",
+      "family": "Devstral",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 24011361280,
+        "total_b": 24.011,
+        "active_b": 24.011,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 393216,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Специализированная модель для agentic-программирования и работы с репозиториями.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+        "url": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
+        "repository_created_at": "2025-11-28T11:27:11.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "magistral-small-2509",
+      "name": "Magistral Small 2509",
+      "developer": "Mistral AI",
+      "family": "Magistral",
+      "architecture": "dense",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 24011361280,
+        "total_b": 24.011,
+        "active_b": 24.011,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "multilingual"
+      ],
+      "description_ru": "Reasoning-модель 24B для математики, логики и пошаговых решений.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Magistral-Small-2509"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Magistral-Small-2509",
+        "url": "https://huggingface.co/mistralai/Magistral-Small-2509",
+        "repository_created_at": "2025-09-12T09:45:10.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "mistral-small-4-119b-2603",
+      "name": "Mistral Small 4 119B-A6B",
+      "developer": "Mistral AI",
+      "family": "Mistral Small 4",
+      "architecture": "hybrid_moe",
+      "model_type": "mistral3",
+      "parameters": {
+        "total_exact": 119401317376,
+        "total_b": 119.401,
+        "active_b": 6.5,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "multilingual",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Современная крупная MoE-модель для серверного GPU: 119B общих и 6.5B активных параметров на токен.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "mistralai/Mistral-Small-4-119B-2603",
+        "url": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
+        "repository_created_at": "2026-01-23T13:14:14.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 589824,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 2.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4",
+      "name": "Phi-4 14B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "dense",
+      "model_type": "phi3",
+      "parameters": {
+        "total_exact": 14659507200,
+        "total_b": 14.66,
+        "active_b": 14.66,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 16384,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Текстовая модель 14B с упором на математику и reasoning; всё ещё полезна как компактный baseline.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/phi-4"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/phi-4",
+        "url": "https://huggingface.co/microsoft/phi-4",
+        "repository_created_at": "2024-12-11T11:47:29.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 204800,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-mini-instruct",
+      "name": "Phi-4 Mini Instruct 3.8B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "dense",
+      "model_type": "phi3",
+      "parameters": {
+        "total_exact": 3836021760,
+        "total_b": 3.836,
+        "active_b": 3.836,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "multilingual",
+        "edge",
+        "tools"
+      ],
+      "description_ru": "Многоязычная instruct-модель 3.8B для небольших GPU и edge-сценариев.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-mini-instruct",
+        "url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+        "repository_created_at": "2025-02-19T01:00:58.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 262144,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-multimodal-instruct",
+      "name": "Phi-4 Multimodal 5.6B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "dense",
+      "model_type": "phi4mm",
+      "parameters": {
+        "total_exact": 5574460384,
+        "total_b": 5.574,
+        "active_b": 5.574,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "vision",
+        "audio",
+        "ocr",
+        "multilingual"
+      ],
+      "description_ru": "Единая модель для текста, изображений и аудио, включая OCR и speech-задачи.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-multimodal-instruct",
+        "url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
+        "repository_created_at": "2025-02-24T22:33:32.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 262144,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-reasoning",
+      "name": "Phi-4 Reasoning 14B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "dense",
+      "model_type": "phi3",
+      "parameters": {
+        "total_exact": 14659507200,
+        "total_b": 14.66,
+        "active_b": 14.66,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 32768,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Reasoning-версия Phi-4 для математики и сложных логических задач.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-reasoning"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-reasoning",
+        "url": "https://huggingface.co/microsoft/Phi-4-reasoning",
+        "repository_created_at": "2025-04-09T21:11:28.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 204800,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-mini-reasoning",
+      "name": "Phi-4 Mini Reasoning 3.8B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "dense",
+      "model_type": "phi3",
+      "parameters": {
+        "total_exact": 3836021760,
+        "total_b": 3.836,
+        "active_b": 3.836,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "edge"
+      ],
+      "description_ru": "Небольшая reasoning-модель для математических задач на ограниченном оборудовании.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-mini-reasoning"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-mini-reasoning",
+        "url": "https://huggingface.co/microsoft/Phi-4-mini-reasoning",
+        "repository_created_at": "2025-04-29T19:15:55.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 262144,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-mini-flash-reasoning",
+      "name": "Phi-4 Mini Flash Reasoning 3.8B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "hybrid_dense",
+      "model_type": "phi4flash",
+      "parameters": {
+        "total_exact": 3852562944,
+        "total_b": 3.853,
+        "active_b": 3.853,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "edge"
+      ],
+      "description_ru": "Эффективная reasoning-модель с гибридной архитектурой и длинным контекстом.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-mini-flash-reasoning"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-mini-flash-reasoning",
+        "url": "https://huggingface.co/microsoft/Phi-4-mini-flash-reasoning",
+        "repository_created_at": "2025-06-19T23:40:57.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 163840,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 512,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "phi-4-reasoning-vision-15b",
+      "name": "Phi-4 Reasoning Vision 15B",
+      "developer": "Microsoft",
+      "family": "Phi-4",
+      "architecture": "hybrid_dense",
+      "model_type": "phi4-siglip",
+      "parameters": {
+        "total_exact": 15119518144,
+        "total_b": 15.12,
+        "active_b": 15.12,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 32768,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "vision",
+        "ocr",
+        "computer_use"
+      ],
+      "description_ru": "Современная мультимодальная reasoning-модель для изображений, документов и интерфейсов.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/microsoft/Phi-4-reasoning-vision-15B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "microsoft/Phi-4-reasoning-vision-15B",
+        "url": "https://huggingface.co/microsoft/Phi-4-reasoning-vision-15B",
+        "repository_created_at": "2026-01-23T18:37:34.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 204800,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "gpt-oss 20B",
+      "developer": "OpenAI",
+      "family": "gpt-oss",
+      "architecture": "moe",
+      "model_type": "gpt_oss",
+      "parameters": {
+        "total_exact": 20914757184,
+        "total_b": 20.915,
+        "active_b": 3.6,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Открытая reasoning-модель с MXFP4-весами и настраиваемым уровнем reasoning.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/openai/gpt-oss-20b"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "openai/gpt-oss-20b",
+        "url": "https://huggingface.co/openai/gpt-oss-20b",
+        "repository_created_at": "2025-08-04T22:33:29.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 24576,
+          "sliding_attention_bytes_per_token_fp16": 24576,
+          "sliding_window_tokens": 128,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      },
+      "notes_ru": "Оригинальные веса используют MXFP4; стандартная оценка Q4 не воспроизводит точный расход памяти runtime."
+    },
+    {
+      "id": "gpt-oss-120b",
+      "name": "gpt-oss 120B",
+      "developer": "OpenAI",
+      "family": "gpt-oss",
+      "architecture": "moe",
+      "model_type": "gpt_oss",
+      "parameters": {
+        "total_exact": 116829156672,
+        "total_b": 116.829,
+        "active_b": 5.1,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Крупная открытая reasoning-модель для серверного GPU и agentic-нагрузок.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/openai/gpt-oss-120b"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "openai/gpt-oss-120b",
+        "url": "https://huggingface.co/openai/gpt-oss-120b",
+        "repository_created_at": "2025-08-04T22:33:06.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 36864,
+          "sliding_attention_bytes_per_token_fp16": 36864,
+          "sliding_window_tokens": 128,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 2.5,
+        "estimate_only": true
+      },
+      "notes_ru": "Оригинальные веса используют MXFP4; стандартная оценка Q4 не воспроизводит точный расход памяти runtime."
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1-5b",
+      "name": "DeepSeek R1 Distill Qwen 1.5B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "qwen2",
+      "parameters": {
+        "total_exact": 1777088000,
+        "total_b": 1.777,
+        "active_b": 1.777,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "edge"
+      ],
+      "description_ru": "Дистиллированная reasoning-модель для слабых GPU и учебных экспериментов.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "repository_created_at": "2025-01-20T09:04:18.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 28672,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-7b",
+      "name": "DeepSeek R1 Distill Qwen 7B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "qwen2",
+      "parameters": {
+        "total_exact": 7615616512,
+        "total_b": 7.616,
+        "active_b": 7.616,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Дистиллированная модель R1 на базе Qwen для reasoning и математики.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        "repository_created_at": "2025-01-20T09:16:14.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 57344,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-14b",
+      "name": "DeepSeek R1 Distill Qwen 14B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "qwen2",
+      "parameters": {
+        "total_exact": 14770033664,
+        "total_b": 14.77,
+        "active_b": 14.77,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Средний дистиллят R1 с балансом качества reasoning и требований к памяти.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "repository_created_at": "2025-01-20T09:18:27.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 196608,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 131072,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-32b",
+      "name": "DeepSeek R1 Distill Qwen 32B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "qwen2",
+      "parameters": {
+        "total_exact": 32763876352,
+        "total_b": 32.764,
+        "active_b": 32.764,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Крупный Qwen-дистиллят R1 для сложных reasoning-задач.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "repository_created_at": "2025-01-20T09:19:00.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 262144,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": 131072,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-llama-8b",
+      "name": "DeepSeek R1 Distill Llama 8B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "llama",
+      "parameters": {
+        "total_exact": 8030261248,
+        "total_b": 8.03,
+        "active_b": 8.03,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Дистиллированная reasoning-модель R1 на базе Llama 8B.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+        "repository_created_at": "2025-01-20T09:09:42.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-llama-70b",
+      "name": "DeepSeek R1 Distill Llama 70B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "llama",
+      "parameters": {
+        "total_exact": 70553706496,
+        "total_b": 70.554,
+        "active_b": 70.554,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Крупный Llama-дистиллят R1 для серверных конфигураций.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
+        "repository_created_at": "2025-01-20T09:13:33.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 327680,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "deepseek-r1-0528-qwen3-8b",
+      "name": "DeepSeek R1 0528 Qwen3 8B",
+      "developer": "DeepSeek",
+      "family": "DeepSeek R1 Distill",
+      "architecture": "dense",
+      "model_type": "qwen3",
+      "parameters": {
+        "total_exact": 8190735360,
+        "total_b": 8.191,
+        "active_b": 8.191,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code"
+      ],
+      "description_ru": "Обновлённый дистиллят R1 0528 на базе Qwen3 8B.",
+      "license": {
+        "id": "mit",
+        "name": "MIT",
+        "details_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+        "repository_created_at": "2025-05-29T11:07:47.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "nvidia-nemotron-3-nano-30b-a3b-bf16",
+      "name": "Nemotron 3 Nano 30B-A3B",
+      "developer": "NVIDIA",
+      "family": "Nemotron 3",
+      "architecture": "hybrid_moe",
+      "model_type": "nemotron_h",
+      "parameters": {
+        "total_exact": 31577937344,
+        "total_b": 31.578,
+        "active_b": 3.0,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Гибридная MoE-модель для reasoning и agentic-задач с примерно 3B активных параметров.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+        "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+        "repository_created_at": "2025-12-04T03:37:11.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 53248,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "nvidia-nemotron-3-5-lightning-30b-a3b-bf16",
+      "name": "Nemotron 3.5 Lightning 30B-A3B",
+      "developer": "NVIDIA",
+      "family": "Nemotron 3.5",
+      "architecture": "hybrid_moe",
+      "model_type": "nemotron_h",
+      "parameters": {
+        "total_exact": 31577937344,
+        "total_b": 31.578,
+        "active_b": 3.0,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "agentic",
+        "tools"
+      ],
+      "description_ru": "Актуальная гибридная MoE-модель NVIDIA для быстрых локальных и рабочих сценариев.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+        "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+        "repository_created_at": "2026-08-01T06:55:21.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 53248,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "olmo-3-7b-instruct",
+      "name": "OLMo 3 7B Instruct",
+      "developer": "Ai2",
+      "family": "OLMo 3",
+      "architecture": "hybrid_dense",
+      "model_type": "olmo3",
+      "parameters": {
+        "total_exact": 7298011136,
+        "total_b": 7.298,
+        "active_b": 7.298,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "tools",
+        "research"
+      ],
+      "description_ru": "Полностью открытая instruct-модель с доступными данными и учебными материалами.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/allenai/Olmo-3-7B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "allenai/Olmo-3-7B-Instruct",
+        "url": "https://huggingface.co/allenai/Olmo-3-7B-Instruct",
+        "repository_created_at": "2025-11-19T20:49:53.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 393216,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "olmo-3-7b-think",
+      "name": "OLMo 3 7B Think",
+      "developer": "Ai2",
+      "family": "OLMo 3",
+      "architecture": "hybrid_dense",
+      "model_type": "olmo3",
+      "parameters": {
+        "total_exact": 7298011136,
+        "total_b": 7.298,
+        "active_b": 7.298,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "research"
+      ],
+      "description_ru": "Открытая reasoning-модель 7B для исследований и пошагового решения задач.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/allenai/Olmo-3-7B-Think"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "allenai/Olmo-3-7B-Think",
+        "url": "https://huggingface.co/allenai/Olmo-3-7B-Think",
+        "repository_created_at": "2025-11-18T01:22:27.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 131072,
+          "sliding_attention_bytes_per_token_fp16": 393216,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "olmo-3-1-32b-instruct",
+      "name": "OLMo 3.1 32B Instruct",
+      "developer": "Ai2",
+      "family": "OLMo 3.1",
+      "architecture": "hybrid_dense",
+      "model_type": "olmo3",
+      "parameters": {
+        "total_exact": 32233522176,
+        "total_b": 32.234,
+        "active_b": 32.234,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "code",
+        "tools",
+        "research"
+      ],
+      "description_ru": "Обновлённая полностью открытая instruct-модель 32B.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/allenai/Olmo-3.1-32B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "allenai/Olmo-3.1-32B-Instruct",
+        "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Instruct",
+        "repository_created_at": "2025-12-10T22:00:09.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 65536,
+          "sliding_attention_bytes_per_token_fp16": 196608,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "olmo-3-1-32b-think",
+      "name": "OLMo 3.1 32B Think",
+      "developer": "Ai2",
+      "family": "OLMo 3.1",
+      "architecture": "hybrid_dense",
+      "model_type": "olmo3",
+      "parameters": {
+        "total_exact": 32233522176,
+        "total_b": 32.234,
+        "active_b": 32.234,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "research"
+      ],
+      "description_ru": "Флагманская открытая thinking-модель Ai2 размером 32B.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "allenai/Olmo-3.1-32B-Think",
+        "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think",
+        "repository_created_at": "2025-12-10T07:30:57.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 65536,
+          "sliding_attention_bytes_per_token_fp16": 196608,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "exaone-4-0-1-2b",
+      "name": "EXAONE 4.0 1.2B",
+      "developer": "LG AI Research",
+      "family": "EXAONE 4.0",
+      "architecture": "hybrid_dense",
+      "model_type": "exaone4",
+      "parameters": {
+        "total_exact": 1279391488,
+        "total_b": 1.279,
+        "active_b": 1.279,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Компактная гибридная модель с reasoning-режимом и поддержкой длинного контекста.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "LGAI-EXAONE/EXAONE-4.0-1.2B",
+        "url": "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B",
+        "repository_created_at": "2025-07-11T07:02:32.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 61440,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "exaone-4-0-32b",
+      "name": "EXAONE 4.0 32B",
+      "developer": "LG AI Research",
+      "family": "EXAONE 4.0",
+      "architecture": "hybrid_dense",
+      "model_type": "exaone4",
+      "parameters": {
+        "total_exact": 32003216384,
+        "total_b": 32.003,
+        "active_b": 32.003,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math",
+        "code",
+        "multilingual"
+      ],
+      "description_ru": "Крупная гибридная reasoning-модель LG для сложных задач.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-32B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "LGAI-EXAONE/EXAONE-4.0-32B",
+        "url": "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-32B",
+        "repository_created_at": "2025-07-11T07:01:41.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 65536,
+          "sliding_attention_bytes_per_token_fp16": 196608,
+          "sliding_window_tokens": 4096,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1-0-5b-instruct",
+      "name": "Falcon-H1 0.5B Instruct",
+      "developer": "TII",
+      "family": "Falcon-H1",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 521411104,
+        "total_b": 0.521,
+        "active_b": 0.521,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 16384,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "edge"
+      ],
+      "description_ru": "Сверхкомпактная гибридная модель для минимальных конфигураций.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1-0.5B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1-0.5B-Instruct",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1-0.5B-Instruct",
+        "repository_created_at": "2025-05-01T15:43:03.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 18432,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1-1-5b-instruct",
+      "name": "Falcon-H1 1.5B Instruct",
+      "developer": "TII",
+      "family": "Falcon-H1",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 1554863488,
+        "total_b": 1.555,
+        "active_b": 1.555,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Небольшая многоязычная гибридная модель.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1-1.5B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1-1.5B-Instruct",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1-1.5B-Instruct",
+        "repository_created_at": "2025-05-01T15:43:29.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 24576,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1-3b-instruct",
+      "name": "Falcon-H1 3B Instruct",
+      "developer": "TII",
+      "family": "Falcon-H1",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 3149392384,
+        "total_b": 3.149,
+        "active_b": 3.149,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Гибридная модель 3B для локального многоязычного чата.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1-3B-Instruct",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct",
+        "repository_created_at": "2025-05-01T15:44:14.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 32768,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1-7b-instruct",
+      "name": "Falcon-H1 7B Instruct",
+      "developer": "TII",
+      "family": "Falcon-H1",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 7585654880,
+        "total_b": 7.586,
+        "active_b": 7.586,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "multilingual"
+      ],
+      "description_ru": "Универсальная гибридная модель Falcon-H1 среднего размера.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1-7B-Instruct",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct",
+        "repository_created_at": "2025-05-01T15:44:30.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 45056,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1-34b-instruct",
+      "name": "Falcon-H1 34B Instruct",
+      "developer": "TII",
+      "family": "Falcon-H1",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 33642516224,
+        "total_b": 33.643,
+        "active_b": 33.643,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "multilingual"
+      ],
+      "description_ru": "Крупная многоязычная модель Falcon-H1.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1-34B-Instruct"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1-34B-Instruct",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1-34B-Instruct",
+        "repository_created_at": "2025-05-01T15:44:45.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 147456,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 1.2,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "falcon-h1r-7b",
+      "name": "Falcon-H1R 7B",
+      "developer": "TII",
+      "family": "Falcon-H1R",
+      "architecture": "hybrid_dense",
+      "model_type": "falcon_h1",
+      "parameters": {
+        "total_exact": 7585648736,
+        "total_b": 7.586,
+        "active_b": 7.586,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "math"
+      ],
+      "description_ru": "Reasoning-вариант Falcon-H1 размером 7B.",
+      "license": {
+        "id": "other",
+        "name": "Custom — see official model card",
+        "details_url": "https://huggingface.co/tiiuae/Falcon-H1R-7B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "tiiuae/Falcon-H1R-7B",
+        "url": "https://huggingface.co/tiiuae/Falcon-H1R-7B",
+        "repository_created_at": "2025-10-29T13:00:11.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 45056,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "standard_full_attention"
+        },
+        "runtime_overhead_gb": 0.8,
+        "estimate_only": true
+      }
+    },
+    {
+      "id": "smollm3-3b",
+      "name": "SmolLM3 3B",
+      "developer": "Hugging Face",
+      "family": "SmolLM3",
+      "architecture": "dense",
+      "model_type": "smollm3",
+      "parameters": {
+        "total_exact": 3075098624,
+        "total_b": 3.075,
+        "active_b": 3.075,
+        "memory_basis": "total",
+        "speed_compute_hint_basis": "active"
+      },
+      "context_tokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "multilingual",
+        "edge"
+      ],
+      "description_ru": "Компактная открытая модель с длинным контекстом и reasoning-режимом.",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "details_url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      },
+      "source": {
+        "provider": "huggingface",
+        "repo": "HuggingFaceTB/SmolLM3-3B",
+        "url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+        "repository_created_at": "2025-07-08T10:11:45.000Z"
+      },
+      "memory_estimation": {
+        "kv_cache": {
+          "full_attention_bytes_per_token_fp16": 73728,
+          "sliding_attention_bytes_per_token_fp16": 0,
+          "sliding_window_tokens": null,
+          "linear_attention_layers": 0,
+          "method": "hybrid_attention_estimate"
+        },
+        "runtime_overhead_gb": 0.5,
+        "estimate_only": true
+      }
+    }
+  ]
+}

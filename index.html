@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Подберите локальную LLM под VRAM видеокарты: веса, KV-кэш, контекст и квантование на одном дашборде.">
+  <title>LLM GPU Fit — подбор модели под вашу видеокарту</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="top">
+  <div class="page-grid" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="LLM GPU Fit — к началу страницы">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="7" y="7" width="26" height="26" rx="7"></rect>
+          <path d="M13 16h14M13 24h8M17 3v4M23 3v4M17 33v4M23 33v4M3 17h4M3 23h4M33 17h4M33 23h4"></path>
+        </svg>
+        <span>LLM GPU <strong>Fit</strong></span>
+      </a>
+      <button class="button button-quiet" id="methodology-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7v.01"></path></svg>
+        Как мы считаем
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="section-label">Локальные модели · понятные оценки</p>
+          <h1 id="hero-title">Какая LLM поместится<br>в вашу <em>видеокарту?</em></h1>
+          <p class="hero-lead">Настройте VRAM, квантование и контекст. Мы разложим память на веса, KV-кэш и runtime — без догадок и ложной точности.</p>
+        </div>
+        <aside class="hero-note" aria-label="Важное ограничение">
+          <span class="hero-note-index">Оценка ≠ гарантия</span>
+          <p>Итог нужен для предварительного отбора. Реальный запуск зависит от runtime, драйвера и формата весов.</p>
+          <p class="catalog-stats" id="catalog-stats">Загружаем каталог…</p>
+        </aside>
+      </section>
+
+      <section class="config-panel" aria-labelledby="config-title">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="section-label">Ваша конфигурация</p>
+            <h2 id="config-title">Начните с оборудования</h2>
+          </div>
+          <button class="button button-quiet" id="reset-button" type="button">Сбросить настройки</button>
+        </div>
+        <div class="config-grid">
+          <label class="control-field">
+            <span>Видеокарта</span>
+            <select id="gpu-select"></select>
+          </label>
+          <label class="control-field">
+            <span>VRAM, GB</span>
+            <input id="vram-input" type="number" min="1" max="1024" step="1" value="12" inputmode="numeric">
+          </label>
+          <label class="control-field">
+            <span>Квантование</span>
+            <select id="quantization-select"></select>
+            <small class="control-hint" id="quantization-hint"></small>
+          </label>
+          <label class="control-field">
+            <span>Контекст</span>
+            <select id="context-select">
+              <option value="4096">4K токенов</option>
+              <option value="8192" selected>8K токенов</option>
+              <option value="16384">16K токенов</option>
+              <option value="32768">32K токенов</option>
+              <option value="65536">64K токенов</option>
+              <option value="131072">128K токенов</option>
+              <option value="262144">256K токенов</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-grid">
+          <label class="control-field search-field">
+            <span>Поиск</span>
+            <input id="search-input" type="search" placeholder="Название, разработчик или семейство" autocomplete="off">
+          </label>
+          <label class="control-field">
+            <span>Задача</span>
+            <select id="task-select">
+              <option value="any">Любая</option>
+              <option value="chat">Чат</option>
+              <option value="reasoning">Reasoning</option>
+              <option value="code">Программирование</option>
+              <option value="vision">Vision</option>
+              <option value="multilingual">Многоязычность</option>
+              <option value="edge">Edge / слабые устройства</option>
+            </select>
+          </label>
+          <label class="control-field">
+            <span>Архитектура</span>
+            <select id="architecture-select">
+              <option value="any">Любая</option>
+              <option value="dense">Dense</option>
+              <option value="moe">MoE</option>
+              <option value="hybrid">Гибридная</option>
+            </select>
+          </label>
+          <label class="control-field">
+            <span>Модальность</span>
+            <select id="modality-select">
+              <option value="any">Любая</option>
+              <option value="text">Текст</option>
+              <option value="image">Изображения</option>
+              <option value="video">Видео</option>
+              <option value="audio">Аудио</option>
+            </select>
+          </label>
+          <label class="control-field">
+            <span>Сортировка</span>
+            <select id="sort-select">
+              <option value="status">По совместимости</option>
+              <option value="vram">Сначала меньше VRAM</option>
+              <option value="parameters">Сначала компактные</option>
+              <option value="name">По названию</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div id="loading-state" class="state-panel" role="status">
+        <span class="loading-dot" aria-hidden="true"></span>
+        Загружаем и проверяем 58 моделей…
+      </div>
+      <div id="error-state" class="state-panel error-panel" role="alert" hidden>
+        <div>
+          <strong>Каталог не загрузился</strong>
+          <p id="error-message">Проверьте соединение и попробуйте ещё раз.</p>
+        </div>
+        <button class="button button-primary" id="retry-button" type="button">Повторить</button>
+      </div>
+
+      <section class="personal-dashboard" id="personal-dashboard" aria-labelledby="personal-title" hidden>
+        <div class="dashboard-topline">
+          <div class="fit-summary">
+            <p class="section-label">Дашборд «Моя видеокарта»</p>
+            <h2 id="personal-title"><span id="fit-count">0</span><span class="fit-total"> из <span id="fit-total">0</span> моделей подходят</span></h2>
+            <p id="dashboard-config" class="muted"></p>
+          </div>
+          <div class="status-counters" aria-label="Статусы совместимости">
+            <div><span class="status-dot comfortable"></span><strong id="comfortable-count">0</strong><span>комфортно</span></div>
+            <div><span class="status-dot tight"></span><strong id="tight-count">0</strong><span>впритык</span></div>
+            <div><span class="status-dot unfit"></span><strong id="unfit-count">0</strong><span>не поместится</span></div>
+            <div><span class="status-dot check"></span><strong id="check-count">0</strong><span>требует проверки</span></div>
+          </div>
+        </div>
+        <p class="estimate-note">Предварительная оценка, а не гарантия запуска. «Подходят» = комфортно + впритык.</p>
+        <div class="dashboard-grid">
+          <section class="dashboard-block" aria-labelledby="shortlist-title">
+            <div class="block-heading"><h3 id="shortlist-title">Первые подходящие</h3><span>до 5</span></div>
+            <div id="shortlist" class="shortlist"></div>
+          </section>
+          <section class="dashboard-block" aria-labelledby="quant-chart-title">
+            <div class="block-heading"><h3 id="quant-chart-title">Доступность квантования</h3><span>моделей</span></div>
+            <div id="quant-chart" class="horizontal-chart"></div>
+          </section>
+          <section class="dashboard-block" aria-labelledby="size-chart-title">
+            <div class="block-heading"><h3 id="size-chart-title">Размер моделей</h3><span>total_b</span></div>
+            <div id="size-chart" class="horizontal-chart"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="section-heading results-heading">
+          <div>
+            <p class="section-label">Каталог</p>
+            <h2 id="results-title"><span id="results-count" aria-live="polite">0</span> моделей в выборке</h2>
+            <p id="active-config" class="muted">Настройте конфигурацию выше</p>
+          </div>
+          <p class="results-hint">Нажмите «Дашборд», чтобы увидеть график контекста</p>
+        </div>
+        <div id="empty-state" class="state-panel" hidden>
+          <strong>В этой выборке ничего нет</strong>
+          <p>Попробуйте сбросить поиск и фильтры либо изменить конфигурацию.</p>
+          <button class="button button-primary" id="empty-reset-button" type="button">Сбросить фильтры</button>
+        </div>
+        <div class="model-list" id="model-list"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>LLM GPU Fit · 58 официальных карточек · расчёты выполняются локально</p>
+      <a href="#top">Наверх <span aria-hidden="true">↑</span></a>
+    </footer>
+  </div>
+
+  <dialog id="methodology-dialog" class="methodology-dialog" aria-labelledby="methodology-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="section-label">Методика</p>
+        <h2 id="methodology-title">Что входит в оценку VRAM</h2>
+      </div>
+      <button class="icon-button" id="methodology-close" type="button" aria-label="Закрыть методику">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="formula-block">
+      <code>Веса = total_b × bits ÷ 8 × 1.03</code>
+      <code>Итого = веса + KV-кэш + runtime</code>
+    </div>
+    <ul class="method-list">
+      <li><strong>Комфортно</strong> — расчёт занимает до 75% VRAM.</li>
+      <li><strong>Впритык</strong> — от 75% до 95%. Запас всё равно необходим.</li>
+      <li><strong>Не поместится</strong> — оценка превышает 95% VRAM.</li>
+      <li>Для MoE память считается по всем весам, а не только по активным экспертам.</li>
+      <li>KV-кэш считается FP16 для batch size 1. Encoder, scratch buffers и CPU offload не моделируются.</li>
+      <li>NVFP4 считается как 4,5 бита на вес и доступен только для RTX 50. Нужны специально подготовленные веса и совместимый runtime.</li>
+      <li>1 GB = 10⁹ байт. Это приближение, а не измерение конкретного GGUF или runtime.</li>
+    </ul>
+    <p class="estimate-note">Даже статус «комфортно» не гарантирует запуск или высокую скорость. Проверяйте выбранную модель на своём оборудовании.</p>
+  </dialog>
+
+  <template id="model-card-template">
+    <article class="model-card">
+      <div class="model-card-head">
+        <div>
+          <p class="model-developer" data-field="developer"></p>
+          <h3 data-field="name"></h3>
+        </div>
+        <span class="status-badge" data-field="status"></span>
+      </div>
+      <p class="model-description" data-field="description"></p>
+      <div class="model-tags" data-field="tags"></div>
+      <dl class="model-facts">
+        <div><dt>Параметры</dt><dd data-field="parameters"></dd></div>
+        <div><dt>Макс. контекст</dt><dd data-field="context"></dd></div>
+        <div><dt>Итого VRAM</dt><dd data-field="required"></dd></div>
+      </dl>
+      <div data-field="memory"></div>
+      <p class="context-warning" data-field="warning" hidden></p>
+      <div class="model-actions">
+        <button class="button button-secondary" data-action="toggle" data-field="toggle" type="button" aria-expanded="false">Дашборд</button>
+        <a class="official-link" data-field="source" href="https://huggingface.co" target="_blank" rel="noopener noreferrer">Официальная карточка <span aria-hidden="true">↗</span></a>
+      </div>
+      <section class="model-dashboard" data-field="dashboard" aria-label="Дашборд модели" hidden></section>
+    </article>
+  </template>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
